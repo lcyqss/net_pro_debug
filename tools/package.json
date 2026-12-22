@@ -1,0 +1,11 @@
+{
+  "name": "netdebug-tools",
+  "private": true,
+  "type": "module",
+  "description": "Local deployment and diagnostic helpers (not part of the workspace build)",
+  "dependencies": {
+    "mqtt": "^5.10.3",
+    "ssh2": "^1.16.0",
+    "ws": "^8.18.0"
+  }
+}

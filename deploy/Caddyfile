@@ -1,0 +1,42 @@
+# Caddy 反代配置（蓝绿稳定入口版）
+# 放到 /etc/caddy/Caddyfile 或 /etc/caddy/sites/*.caddy，然后 caddy validate && caddy reload
+#
+# 前置条件：debug.example.com 的 A 记录已指向本机，
+# 且 80/443 已放行（Caddy 需要 80 端口做 ACME HTTP 校验）。
+#
+# 注：反代目标是本机蓝绿稳定入口代理 127.0.0.1:19080 / 19082（netdebug-proxy.service），
+# 代理再把新连接按 /etc/netdebug/active-slot 转发到活动槽位（a: 8080/8082，b: 18080/18082）。
+# 升级时只切换代理的新连接后端，不再 reload Caddy，已有 WebSocket 连接保持不断。
+debug.example.com {
+	# 443 统一入口：/s/<token>/... 原样转发给本机 443 网关（HTTP 挂起请求 + WSS）
+	handle /s/* {
+		reverse_proxy 127.0.0.1:19082
+	}
+
+	handle {
+		encode zstd gzip
+		# 控制台 + /api/* + /control（WebSocket 由 Caddy 自动透传升级请求）
+		reverse_proxy 127.0.0.1:19080
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/netdebug.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+# HTTP 自动跳 HTTPS（Caddy 默认行为，这里显式声明避免歧义）
+http://debug.example.com {
+	redir https://{host}{uri} permanent
+}

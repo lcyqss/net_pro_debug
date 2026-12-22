@@ -1,0 +1,20 @@
+{
+  "name": "protobench",
+  "version": "0.2.0",
+  "private": true,
+  "description": "ProtoBench：独立的协议调试工作台，支持 UDP/TCP/HTTP(S)/WebSocket(S)/MQTT(S)、MCP 与本地 Agent 的本地/远端对照调试",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "start": "node packages/server/dist/index.js",
+    "dev:server": "pnpm -r --filter @protobench/server... build && node packages/server/dist/index.js",
+    "dev:web": "pnpm --filter @protobench/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

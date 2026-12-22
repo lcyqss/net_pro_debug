@@ -1,0 +1,42 @@
+[Unit]
+Description=Netdebug 协议调试工作台（槽位 A，端口 8080/8082）
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netdebug
+Group=netdebug
+WorkingDirectory=/opt/netdebug-a
+EnvironmentFile=/etc/netdebug/env
+ExecStart=/usr/bin/env HTTP_PORT=8080 SHARED_GATEWAY_PORT=8082 DB_PATH=/opt/netdebug-data/netdebug.db TLS_DIR=/opt/netdebug-data/tls /usr/bin/node --disable-warning=ExperimentalWarning /opt/netdebug-a/packages/server/dist/index.js
+Restart=always
+RestartSec=2
+# 端口池要开不少 fd；同时限制单次重启风暴
+LimitNOFILE=65535
+MemoryMax=1536M
+TasksMax=512
+
+# ---- 沙箱 ----
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+# 只允许调试工具真正需要的协议族（UNIX 供 systemd/journald 使用）
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/opt/netdebug-a /opt/netdebug-data
+
+# journald 里这条服务的日志不要刷得太猛（单位：字节/条数）
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=5000
+
+[Install]
+WantedBy=multi-user.target

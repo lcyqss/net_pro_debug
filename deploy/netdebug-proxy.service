@@ -1,0 +1,29 @@
+[Unit]
+Description=Netdebug 蓝绿稳定入口代理（固定 19080/19082，升级时不重启）
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=netdebug
+Group=netdebug
+Environment=PROXY_HTTP_PORT=19080
+Environment=PROXY_GW_PORT=19082
+Environment=PROXY_ADMIN_PORT=19099
+Environment=ACTIVE_SLOT_FILE=/etc/netdebug/active-slot
+ExecStart=/usr/bin/node /usr/local/lib/netdebug-proxy.mjs
+Restart=always
+RestartSec=1
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=2000
+
+[Install]
+WantedBy=multi-user.target
